@@ -190,6 +190,13 @@ jobs:
           $pythonLocation = which python
           if ('${{ matrix.platform }}' -eq 'darwin') { otool -L $pythonLocation } else { ldd $pythonLocation }
 
+      - name: Show module build diagnostics
+        shell: pwsh
+        run: |
+            Select-String -Path (Join-Path $env:RUNNER_TEMP 'build_output.txt') `
+            -Pattern 'The necessary bits|Failed to build these modules|could not be imported|Checked \d+ modules' `
+            -Context 0,5
+
       - name: Run tests
         run: |
             Install-Module Pester -Force -Scope CurrentUser -SkipPublisherCheck
